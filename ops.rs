@@ -6,7 +6,7 @@ use crate::block::{BlockDevice, PhysicalBlockDevice, BLOCK_SIZE, Geometry};
 use crate::block::flat::Flat;
 use crate::block::imd::IMD;
 use crate::block::img::IMG;
-use crate::block::rx::{RX, RX01_GEOMETRY, RX02_GEOMETRY};
+use crate::block::rx::{RX, RX01_GEOMETRY, RX02_GEOMETRY, SHIMA_SEIKA_SES_DD_GEOMETRY};
 use crate::fs::xxdp::XxdpFs;
 use crate::fs::{FileSystem,DirEntry};
 use crate::fs::rt11::{DirSegment,RT11FS};
@@ -28,6 +28,7 @@ pub use strum;
 pub enum DeviceType {
     RX01,
     RX02,
+    SHIMA_SEIKA_SES_DD,
     Flat(usize),
 }
 
@@ -36,6 +37,7 @@ impl DeviceType {
         match self {
             DeviceType::RX01 => RX01_GEOMETRY,
             DeviceType::RX02 => RX02_GEOMETRY,
+            DeviceType::SHIMA_SEIKA_SES_DD => SHIMA_SEIKA_SES_DD_GEOMETRY,
             DeviceType::Flat(size) => Geometry {
                 cylinders: 1,
                 heads: 1,
@@ -86,6 +88,7 @@ pub fn open_device(image_file: &Path) -> anyhow::Result<Box<dyn BlockDevice>> {
         },
         (_, 256256) => Box::new(RX(IMG::from_vec(image, RX01_GEOMETRY))),
         (_, 512512) => Box::new(RX(IMG::from_vec(image, RX02_GEOMETRY))),
+        (_, 655360) => Box::new(RX(IMG::from_vec(image, SHIMA_SEIKA_SES_DD_GEOMETRY))),
         (_, len) if len >= 1024*1024 => Box::new(Flat(IMG::from_vec(image, Geometry {
             cylinders: 1,
             heads: 1,
@@ -252,8 +255,9 @@ pub fn create_image(imtype: ImageType, dtype: DeviceType, fstype: FileSystemType
     fn create_device<'a, P: PhysicalBlockDevice + 'a>(dtype: DeviceType, phys: P) -> Box<dyn BlockDevice+'a> {
         match dtype {
             DeviceType::RX01    |
-            DeviceType::RX02    => Box::new(RX(phys)),
-            DeviceType::Flat(_) => Box::new(Flat(phys)),
+            DeviceType::RX02    |
+            DeviceType::SHIMA_SEIKA_SES_DD    => Box::new(RX(phys)),
+            DeviceType::Flat(_)               => Box::new(Flat(phys)),
         }
     }
 
