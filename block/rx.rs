@@ -16,7 +16,7 @@ pub const RX02_GEOMETRY: Geometry = Geometry {
     sector_size: 256,
 };
 
-pub const SHIMA_SEIKA_SES_DD_GEOMETRY: Geometry = Geometry {
+pub const SHIMA_SEIKI_SES_DD_GEOMETRY: Geometry = Geometry {
     cylinders: 80,
     heads: 2,
     sectors: 16,
